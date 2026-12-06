@@ -8,7 +8,9 @@ description: >-
   reason (aporia:update_task), what is not clear yet becomes an idea or a
   source of one (aporia:deposit_idea), a rule the human accepted becomes a
   clause (aporia:add_clause), and the few things a teammate should know
-  tomorrow become session notes (aporia:record_session_notes). Use for
+  tomorrow become session notes (aporia:record_session_notes), and a word the
+  human asks you to pass to a teammate goes to a channel or a person
+  (aporia:send_message). Use for
   /aporia-report, reporting a session to Aporia, wrapping up a session, filing
   follow-up tasks, logging work done without a task, or depositing an idea
   from a session. To work one task from its number, use aporia-work.
@@ -42,6 +44,7 @@ Ask of each thing the session produced: **what does it owe, and to whom?**
 | A need, a request, a question nobody decided | Ideas, in discussion | `aporia:deposit_idea` |
 | A rule or a criterion the human accepted here | the specification, in force | `aporia:add_clause` (or `aporia:revise_clause` to reword one) |
 | Something a teammate should know tomorrow | Activity, under this session | `aporia:record_session_notes` |
+| A word the human asks you to pass on now | a channel, or a direct message | `aporia:send_message` |
 | The narration of the diff | the pull request body | nothing in Aporia |
 
 Four tests keep the routing honest:
@@ -98,7 +101,7 @@ Route each item with the table above. Then **show the human the list before writ
 
 Read `references/shared/content-style.md` for the shape of every string. Write in this order, with the same `sessionId` on every call that takes one.
 
-**1. The task of work that had none.** `aporia:create_task { title, summary, spec, sessionId }` creates it in Ready and returns its number. It needs no `body` once you take it: its report documents it. Set `type: "bug"` for a fix. `aporia:create_task { ..., take: true }` creates it already taken, in one call, or `aporia:take_task { task, sessionId }` takes it after; either moves it to In progress under the human behind your key, so the board shows whose work it is. Put the number in the title of the pull request (rename it when it is already open), or in the branch name when the branch is not pushed yet: a pull request joins its task by that number, and that link is what carries the task to staging and to production. Its custom fields are a human's to set, in Aporia.
+**1. The task of work that had none.** `aporia:create_task { title, summary, spec, sessionId }` creates it in Ready and returns its number. It needs no `body` once you take it: its report documents it. Set `type: "bug"` for a fix. `aporia:create_task { ..., take: true }` creates it already taken, in one call, or `aporia:take_task { task, sessionId }` takes it after; either moves it to In progress under the human behind your key, so the board shows whose work it is. Put the number in the title of the pull request (rename it when it is already open), or in the branch name when the branch is not pushed yet: a pull request joins its task by that number, and that link is what carries the task to staging and to production. Set its custom fields (`fields`) only with the values the human gave.
 
 **2. Work left to do.** Search the board first with `aporia:list_tasks` (`query`, `spec`). Work it already holds is cited by its number, never filed twice. Then one `aporia:create_task { title, summary, body, spec, sessionId }` per clear unit of work, before the reports: a report cites what is left by the number the call returns. The task waits in Ready for someone who was not in this session, so its `body` says what was found, what is to do and what is out of scope. Name the task it waits for with `aporia:update_task { task, waitsFor }` when it cannot start before another lands.
 
@@ -154,6 +157,17 @@ Keep the `text` as it was given. When the words are a customer's, set `customer:
 
 A `title` is one plain sentence (120 characters at most). A `body` is the why, kept short. Each note names what it is `about`: the number of a task, an idea, a specification or a clause (`NEW-8`, or the bare `8`), or a specification key (`commerce.checkout`). A note about nothing in particular stays with the work of the session. At most 20 notes per call: if you have more, you are narrating the diff. One unknown number refuses the whole call and nothing is written: fix it and send again.
 
+**8. A message the human asked for.** Only when the human asks you to tell someone (the pull request is up, a review is wanted): `aporia:send_message { channel, body, sessionId }` for a channel by its name, or `aporia:send_message { to, body, sessionId }` for one person, by name, first name or email. It is signed by the human and shows it was written by you. Write it as one person writes to another in a chat: two or three short sentences, a number or a link when it helps, no headings and no report. The report already says the rest. A channel the human does not read is refused. A first message to someone opens their conversation. A retry with the same `sessionId` and the same words posts nothing twice.
+
+```jsonc
+// aporia:send_message input
+{
+  "to": "Ana",
+  "body": "The coupon now survives checkout (NEW-8). The PR is up if you have ten minutes to review it."
+  // and sessionId: the one your first write returned
+}
+```
+
 Close by telling the human what was written, each number linked with the url its write returned (or the templates from Phase 0), and what happens next: the pull request carries each task to staging and to production, and production closes it.
 
 ## Acceptance checklist
@@ -169,6 +183,7 @@ Close by telling the human what was written, each number linked with the url its
 - [ ] No clause was written without an explicit yes.
 - [ ] The ideas were searched before a new one was created.
 - [ ] Every write of the session carries the same `sessionId`.
+- [ ] A message went out only because the human asked for it, written as a chat message.
 - [ ] Nothing only narrates the diff, and nothing was said to be done.
 
 ## Anti-patterns (reject)

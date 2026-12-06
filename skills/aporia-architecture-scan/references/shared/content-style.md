@@ -30,6 +30,7 @@ This is the contract for how text is shaped. The skill that sent you here says w
 | idea `text` | a source, quoted | the words as they were given, untouched |
 | session note `title` | one line of a session card | one plain sentence: what was decided or found |
 | session note `body` | under the line | the why, in a sentence or two |
+| message `body` | a chat message in a channel or a direct message | a few short sentences, as one person writes to another: no headings, no report layout |
 | architecture node `title` | a card of the diagram | the name the team uses, sixteen characters at most: "API", "Job queue" |
 | architecture node `summary` | the second line of the card | two or three words: "7 pools", "One writer" |
 | architecture node `description` | the panel under the diagram | what it does, then the choice or the limit to know, in two or three sentences |
